@@ -42,3 +42,6 @@ build/
 .DS_Store
 ### Postman environment with real passwords (scripts/make-postman-env.sh) ###
 /postman/*.with-secrets.postman_environment.json
+### Newman reports (scripts/run-postman-tests.sh --reporters ...) ###
+/newman/
+newman-report.xml

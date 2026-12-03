@@ -31,7 +31,7 @@ password in `secrets/admin_password.txt`.
   Nothing else is needed to run the system; the images build the code themselves.
 - Free ports **8080, 8081, 8082, 8090 and 1883** on the host.
 - Optional, to build and test outside Docker: JDK 21 and Maven 3.9 (IntelliJ's bundled Maven works).
-- Optional, to test the APIs: [Postman](https://www.postman.com/downloads/) (see "Testing with Postman").
+- Optional, to test the APIs: Node.js 18+ for Newman, or the [Postman](https://www.postman.com/downloads/) app (see "Testing with Postman").
 
 ## Run with Docker Compose
 
@@ -154,6 +154,35 @@ The `postman/` folder has a collection covering every feature (58 requests with 
 | 7. Security | Missing or wrong credentials, one service's credentials refused by another |
 | 8. Web app | Public pages, login required for booking and administration, CSRF-protected login form |
 
+### Run it from the command line with Newman (recommended)
+
+[Newman](https://github.com/postmanlabs/newman) is Postman's command-line runner: it runs the same
+collection, with every test, and prints a pass/fail summary. You only need Node.js 18 or newer
+(`node --version`); the script downloads Newman through `npx` the first time.
+
+1. Start the system (see "Run with Docker Compose").
+2. Run the collection:
+
+   ```bash
+   ./scripts/run-postman-tests.sh
+   ```
+
+   The script writes the git-ignored environment file with your passwords from `secrets/`, checks
+   that the system answers, then runs Newman. The summary at the end should show
+   **58 requests and 113 assertions, 0 failed**.
+
+Extra arguments go straight to Newman, for example one folder only, or a JUnit report for CI:
+
+```bash
+./scripts/run-postman-tests.sh --folder "3. Booking and payment"
+```
+
+```bash
+./scripts/run-postman-tests.sh --reporters cli,junit --reporter-junit-export newman-report.xml
+```
+
+### Run it in the Postman app
+
 1. Start the system (see above).
 2. Create an environment file with your passwords filled in (it is git-ignored):
 
@@ -164,15 +193,10 @@ The `postman/` folder has a collection covering every feature (58 requests with 
 3. In Postman: **Import** `postman/hotel-reservation.postman_collection.json` and
    `postman/hotel-reservation-local.with-secrets.postman_environment.json`, select the
    environment **Hotel reservation (local) + secrets**, then run the collection with the
-   **Collection Runner** (keep the default order). Every request should be green.
+   **Collection Runner** (keep the default order). If the Runner opens empty, drag the collection
+   from the sidebar into it. Every request should be green.
    (Alternatively import `postman/hotel-reservation-local.postman_environment.json` and paste the
    four passwords from `secrets/*.txt` into it.)
-
-The same collection runs from the command line with Postman's CLI runner, Newman:
-
-```bash
-npx newman run postman/hotel-reservation.postman_collection.json -e postman/hotel-reservation-local.with-secrets.postman_environment.json
-```
 
 The full guest and admin click-through (forms with CSRF tokens) is best done in a browser at
 http://localhost:8090.
